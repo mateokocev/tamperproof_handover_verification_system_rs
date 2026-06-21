@@ -1,0 +1,22 @@
+# Build output / binaries
+/bin/
+*.exe
+*.test
+*.out
+
+# Go
+vendor/
+go.work.sum
+
+# Env / secrets
+.env
+*.local.env
+
+# Foundry / Solidity build artifacts
+/contracts/out/
+/contracts/cache/
+/contracts/broadcast/
+
+# OS
+.DS_Store
+Thumbs.db
