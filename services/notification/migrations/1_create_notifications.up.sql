@@ -16,5 +16,6 @@ CREATE TABLE notifications (
     status       TEXT NOT NULL DEFAULT 'PENDING'
         CHECK (status IN ('PENDING', 'SENT', 'FAILED')),
     sent_at      TIMESTAMPTZ,
-    created_at   TIMESTAMPTZ NOT NULL DEFAULT now()
+    created_at   TIMESTAMPTZ NOT NULL DEFAULT now(),
+    UNIQUE (event_id, recipient_id)
 );
