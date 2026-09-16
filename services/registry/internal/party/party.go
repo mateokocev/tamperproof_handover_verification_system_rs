@@ -10,14 +10,14 @@ type RoleDescriptor string
 
 // enum roledescriptor
 const (
-	RoleOrderingBody RoleDescriptor = "ORDERDING_BODY"
+	RoleOrderingBody RoleDescriptor = "ORDERING_BODY"
 	RoleSaleBody     RoleDescriptor = "SALE_BODY"
 	RoleCourier      RoleDescriptor = "COURIER"
 )
 
 type Status string
 
-// enum roledescriptor
+// enum status
 const (
 	StatusActive    Status = "ACTIVE"
 	StatusSuspended Status = "SUSPENDED"
@@ -34,7 +34,9 @@ type Party struct {
 	RegisteredAt   time.Time      `json:"registered_at"`
 }
 
+// RoleDescriptor methods
 func (r RoleDescriptor) Valid() bool {
+
 	switch r {
 	case RoleOrderingBody, RoleSaleBody, RoleCourier:
 		return true
@@ -43,7 +45,9 @@ func (r RoleDescriptor) Valid() bool {
 	}
 }
 
+// Status methods
 func (s Status) Valid() bool {
+
 	switch s {
 	case StatusActive, StatusSuspended, StatusRevoked:
 		return true
@@ -52,7 +56,9 @@ func (s Status) Valid() bool {
 	}
 }
 
+// Party methods
 func (p Party) Validate() error {
+
 	if p.LegalName == "" {
 		return errors.New("legal_name is required")
 	}

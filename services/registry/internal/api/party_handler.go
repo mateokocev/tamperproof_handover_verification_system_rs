@@ -14,10 +14,12 @@ type PartyHandler struct {
 }
 
 func NewPartyHandler(repo *party.Repository) *PartyHandler {
+
 	return &PartyHandler{repo: repo}
 }
 
 func (h *PartyHandler) Create(c *gin.Context) {
+
 	var p party.Party
 	if err := c.ShouldBindJSON(&p); err != nil {
 		c.JSON(http.StatusBadRequest, gin.H{"error": err.Error()})
@@ -39,6 +41,7 @@ func (h *PartyHandler) Create(c *gin.Context) {
 }
 
 func (h *PartyHandler) List(c *gin.Context) {
+
 	parties, err := h.repo.List(c.Request.Context())
 	if err != nil {
 		c.JSON(http.StatusInternalServerError, gin.H{"error": "could not list parties"})
@@ -49,6 +52,7 @@ func (h *PartyHandler) List(c *gin.Context) {
 }
 
 func (h *PartyHandler) GetByAddress(c *gin.Context) {
+
 	address := c.Param("address")
 
 	p, err := h.repo.GetByAddress(c.Request.Context(), address)
@@ -65,6 +69,7 @@ func (h *PartyHandler) GetByAddress(c *gin.Context) {
 }
 
 func (h *PartyHandler) UpdateStatus(c *gin.Context) {
+
 	address := c.Param("address")
 
 	var req struct {

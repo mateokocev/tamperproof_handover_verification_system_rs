@@ -25,6 +25,7 @@ const (
 )
 
 func main() {
+
 	cfg := config.LoadConfig()
 
 	if err := migrations.Run(cfg.DatabaseURL, schemaName); err != nil {

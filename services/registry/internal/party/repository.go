@@ -14,11 +14,13 @@ type Repository struct {
 }
 
 func NewRepository(db *sql.DB) *Repository {
+
 	return &Repository{db: db}
 }
 
 // CRUD
 func (r *Repository) Create(ctx context.Context, p Party) (Party, error) {
+
 	const query = `
 		INSERT INTO registry.parties (legal_name, license_no, wallet_address, role_descriptor)
 		VALUES ($1, $2, $3, $4)
@@ -34,6 +36,7 @@ func (r *Repository) Create(ctx context.Context, p Party) (Party, error) {
 }
 
 func (r *Repository) List(ctx context.Context) ([]Party, error) {
+
 	const query = `
 		SELECT id, legal_name, license_no, wallet_address, role_descriptor, status, registered_at
 		FROM registry.parties
@@ -63,6 +66,7 @@ func (r *Repository) List(ctx context.Context) ([]Party, error) {
 }
 
 func (r *Repository) GetByAddress(ctx context.Context, walletAddress string) (Party, error) {
+
 	const query = `
 		SELECT id, legal_name, license_no, wallet_address, role_descriptor, status, registered_at
 		FROM registry.parties
@@ -83,6 +87,7 @@ func (r *Repository) GetByAddress(ctx context.Context, walletAddress string) (Pa
 }
 
 func (r *Repository) UpdateStatus(ctx context.Context, walletAddress string, status Status) (Party, error) {
+
 	const query = `
 		UPDATE registry.parties
 		SET status = $1
