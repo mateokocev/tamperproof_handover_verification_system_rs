@@ -7,7 +7,7 @@ CREATE TABLE shipments (
     orderer_party_id  UUID NOT NULL,
     provider_party_id UUID NOT NULL,
     current_status    TEXT NOT NULL DEFAULT 'CREATED',
-    current_custodian TEXT,
+    current_custodian TEXT NOT NULL,
     last_event_hash   BYTEA,
     created_at        TIMESTAMPTZ NOT NULL DEFAULT now(),
     updated_at        TIMESTAMPTZ NOT NULL DEFAULT now()
@@ -23,7 +23,7 @@ CREATE TABLE status_events (
     from_address    TEXT,
     to_address      TEXT NOT NULL,
     weight_grams    BIGINT,
-    payload         JSONB NOT NULL DEFAULT '{}',
+    payload         TEXT NOT NULL DEFAULT '{}',
     event_hash      BYTEA NOT NULL UNIQUE,
     sig_to          TEXT NOT NULL,
     sig_from        TEXT,
