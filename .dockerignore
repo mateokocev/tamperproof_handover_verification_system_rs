@@ -1,0 +1,14 @@
+.git
+**/node_modules
+frontend/dist
+frontend/.vite
+contracts/out
+contracts/cache
+contracts/broadcast
+contracts/lib
+.claude
+CLAUDE.md
+CLAUDE.local.md
+DB_SCHEMA.md
+*.log
+*.exe
