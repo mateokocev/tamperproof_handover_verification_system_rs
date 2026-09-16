@@ -12,11 +12,13 @@ import (
 	_ "github.com/lib/pq"
 )
 
-//https://github.com/golang-migrate/migrate/blob/v4.19.1/MIGRATIONS.md
+// https://github.com/golang-migrate/migrate/blob/v4.19.1/MIGRATIONS.md
+//
 //go:embed *.sql
 var FS embed.FS
 
 func Run(databaseURL, schema string) error {
+
 	conn, err := sql.Open("postgres", databaseURL)
 	if err != nil {
 		return fmt.Errorf("open db: %w", err)

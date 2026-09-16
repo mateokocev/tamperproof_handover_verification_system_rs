@@ -2,6 +2,7 @@ package main
 
 import (
 	"context"
+	"database/sql"
 	"errors"
 	"log"
 	"net/http"
@@ -10,8 +11,12 @@ import (
 	"syscall"
 	"time"
 
-	"github.com/gin-gonic/gin"
+	_ "github.com/lib/pq"
 
+	"github.com/mateokocev/tamperproof_handover_verification_system_rs/services/webshop/internal/api"
+	"github.com/mateokocev/tamperproof_handover_verification_system_rs/services/webshop/internal/config"
+	"github.com/mateokocev/tamperproof_handover_verification_system_rs/services/webshop/internal/oms"
+	"github.com/mateokocev/tamperproof_handover_verification_system_rs/services/webshop/internal/order"
 	"github.com/mateokocev/tamperproof_handover_verification_system_rs/services/webshop/migrations"
 )
 
@@ -21,25 +26,34 @@ const (
 )
 
 func main() {
-	port := env("PORT", "8080")
-	dsn := env("DATABASE_URL", "postgres://dev:dev@localhost:5432/handover?sslmode=disable")
 
-	if err := migrations.Run(dsn, schemaName); err != nil {
+	cfg := config.Load()
+
+	if err := migrations.Run(cfg.DatabaseURL, schemaName); err != nil {
 		log.Fatalf("%s: migrations: %v", serviceName, err)
 	}
 
-	router := gin.Default()
-	router.GET("/healthz", func(c *gin.Context) {
-		c.JSON(http.StatusOK, gin.H{"status": "ok", "service": serviceName})
-	})
+	db, err := sql.Open("postgres", cfg.DatabaseURL)
+	if err != nil {
+		log.Fatalf("%s: open db: %v", serviceName, err)
+	}
+	defer db.Close()
 
-	srv := &http.Server{Addr: ":" + port, Handler: router}
+	if err := db.Ping(); err != nil {
+		log.Fatalf("%s: ping db: %v", serviceName, err)
+	}
+
+	repo := order.NewRepository(db)
+	omsClient := oms.NewClient(cfg.OMSURL)
+	router := api.New(repo, omsClient)
+
+	srv := &http.Server{Addr: ":" + cfg.Port, Handler: router}
 	go func() {
 		if err := srv.ListenAndServe(); err != nil && !errors.Is(err, http.ErrServerClosed) {
 			log.Fatalf("%s: listen: %v", serviceName, err)
 		}
 	}()
-	log.Printf("%s listening on :%s", serviceName, port)
+	log.Printf("%s listening on :%s", serviceName, cfg.Port)
 
 	quit := make(chan os.Signal, 1)
 	signal.Notify(quit, syscall.SIGINT, syscall.SIGTERM)
@@ -51,11 +65,4 @@ func main() {
 		log.Fatalf("%s: shutdown: %v", serviceName, err)
 	}
 	log.Printf("%s stopped", serviceName)
-}
-
-func env(key, def string) string {
-	if v := os.Getenv(key); v != "" {
-		return v
-	}
-	return def
 }
